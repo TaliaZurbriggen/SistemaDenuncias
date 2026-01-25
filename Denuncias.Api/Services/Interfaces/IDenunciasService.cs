@@ -1,6 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Denuncias.Api.DTOs;
 using Denuncias.Api.Entities;
-using Denuncias.Api.DTOs;
+using Microsoft.EntityFrameworkCore;
+using System.Threading.Tasks;
 
 namespace Denuncias.Api.Services.Interfaces
 {
@@ -9,5 +10,6 @@ namespace Denuncias.Api.Services.Interfaces
         Task<Denuncia> CrearDenunciaAsync(CrearDenunciaDto dto);
         Task CambiarEstadoDenunciaAsync(CambiarEstadoDenunciaDto dto);
         Task<List<HistorialDenunciaDto>> ObtenerHistorialDenunciaAsync(int denunciaId);
+        Task<DenunciaDetalleDto> ObtenerDenunciaPorIdAsync(int id);
     }
 }

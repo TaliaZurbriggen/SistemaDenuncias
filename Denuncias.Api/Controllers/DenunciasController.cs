@@ -59,6 +59,20 @@ namespace Denuncias.Api.Controllers {
                 return NotFound(ex.Message);
             }
         }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> ObtenerDenunciaPorIdAsync (int id)
+        {
+            try
+            {
+                var denuncia = await _service.ObtenerDenunciaPorIdAsync(id);
+                return Ok(denuncia);
+            }
+            catch (Exception ex)
+            {
+                return NotFound(ex.Message);
+            }
+        }
     }
 }
 

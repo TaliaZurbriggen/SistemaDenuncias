@@ -128,5 +128,31 @@ namespace Denuncias.Api.Services
 
             return historial;
         }
+
+        public async Task<DenunciaDetalleDto> ObtenerDenunciaPorIdAsync (int id)
+        { 
+            var denuncia = await _context.Denuncias
+                .Where (d => d.Id == id)
+                .Select(d => new DenunciaDetalleDto
+                {
+                    Id = d.Id,
+                    NroExpediente = d.NroExpediente,
+                    Descripcion = d.Descripcion,
+                    TipoDenuncia = d.TipoDenuncia.Nombre,
+                    EstadoActual = d.EstadoActual.Nombre,
+                    FechaCreacion = d.FechaCreacion,
+                    FechaUltimaActualizacion = d.FechaUltimaActualizacion,
+                    CiudadanoNombre = d.Ciudadano.Nombre,
+                    CiudadanoApellido = d.Ciudadano.Apellido,
+                    CiudadanoDNI = d.Ciudadano.Dni,
+                    CiudadanoEmail = d.Ciudadano.Email
+                })
+                .FirstOrDefaultAsync();
+
+            if (denuncia == null)
+                throw new Exception("La denuncia no existe");
+            
+            return denuncia;
+        }
     }
 }
