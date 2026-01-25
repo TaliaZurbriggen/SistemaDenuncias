@@ -1,4 +1,9 @@
 
+using Denuncias.Api.Controllers;
+using Denuncias.Api.Data;
+using Denuncias.Api.Services;
+using Denuncias.Api.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace Denuncias.Api
 {
@@ -7,6 +12,11 @@ namespace Denuncias.Api
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+            builder.Services.AddDbContext<AppDbContext>(options =>
+                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+            builder.Services.AddScoped<IDenunciasService, DenunciasService>();
+
 
             // Add services to the container.
 
@@ -33,8 +43,6 @@ namespace Denuncias.Api
 
             app.Run();
 
-            builder.Services.AddDbContext<AppDbContext>(options =>
-                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
         }
     }
 }
