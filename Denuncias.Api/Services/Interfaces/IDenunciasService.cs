@@ -11,5 +11,10 @@ namespace Denuncias.Api.Services.Interfaces
         Task CambiarEstadoDenunciaAsync(CambiarEstadoDenunciaDto dto);
         Task<List<HistorialDenunciaDto>> ObtenerHistorialDenunciaAsync(int denunciaId);
         Task<DenunciaDetalleDto> ObtenerDenunciaPorIdAsync(int id);
+        Task<List<DenunciaListadoDto>> ObtenerListadoAsync(
+            int? estadoId,
+            int? tipoDenunciaId,
+            DateTime? fechaDesde,
+            DateTime? fechaHasta);
     }
 }

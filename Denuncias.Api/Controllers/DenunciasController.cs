@@ -73,6 +73,23 @@ namespace Denuncias.Api.Controllers {
                 return NotFound(ex.Message);
             }
         }
+
+        [HttpGet]
+        public async Task<IActionResult> ObtenerListadoAsync (
+            [FromQuery] int? estadoId,
+            [FromQuery] int? tipoDenunciaId,
+            [FromQuery] DateTime? fechaDesde,
+            [FromQuery] DateTime? fechaHasta)
+        {
+            var denuncias = await _service.ObtenerListadoAsync(
+                estadoId,
+                tipoDenunciaId,
+                fechaDesde,
+                fechaHasta
+            );
+
+            return Ok(denuncias);
+        }
     }
 }
 

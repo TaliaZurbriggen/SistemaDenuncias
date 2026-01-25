@@ -154,5 +154,40 @@ namespace Denuncias.Api.Services
             
             return denuncia;
         }
+
+        public async Task<List<DenunciaListadoDto>> ObtenerListadoAsync(
+            int? estadoId,
+            int? tipoDenunciaId,
+            DateTime? fechaDesde,
+            DateTime? fechaHasta)
+        {
+            var query = _context.Denuncias.AsQueryable();
+
+            if (estadoId.HasValue)
+                query = query.Where(d => d.EstadoActualId == estadoId.Value);
+
+            if (tipoDenunciaId.HasValue)
+                query = query.Where(d => d.TipoDenunciaId == tipoDenunciaId.Value);
+
+            if (fechaDesde.HasValue)
+                query = query.Where(d => d.FechaCreacion >= fechaDesde.Value);
+
+            if (fechaHasta.HasValue)
+                query = query.Where(d => d.FechaCreacion <= fechaHasta.Value);
+
+            var resultado = await query
+                .OrderByDescending(d => d.FechaCreacion)
+                .Select(d => new DenunciaListadoDto
+                {
+                    Id = d.Id,
+                    NroExpediente = d.NroExpediente,
+                    TipoDenuncia = d.TipoDenuncia.Nombre,
+                    EstadoActual = d.EstadoActual.Nombre,
+                    FechaCreacion = d.FechaCreacion
+                })
+                .ToListAsync();
+
+            return resultado;
+        }
     }
 }
