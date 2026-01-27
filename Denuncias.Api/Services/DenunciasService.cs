@@ -3,6 +3,7 @@ using Denuncias.Api.DTOs;
 using Denuncias.Api.Entities;
 using Denuncias.Api.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Denuncias.Api.Middlewares;
 
 namespace Denuncias.Api.Services
 {
@@ -21,14 +22,14 @@ namespace Denuncias.Api.Services
                 .AnyAsync(c => c.Id == dto.CiudadanoId);
 
             if (!ciudadanoExiste)
-                throw new Exception("El ciudadano no existe");
+                throw new KeyNotFoundException("El ciudadano no existe");
             
 
             var tipoDenunciaExiste = await _context.TiposDenuncia
                 .AnyAsync(t => t.Id == dto.TipoDenunciaId);
 
             if (!tipoDenunciaExiste)    
-                throw new Exception("El tipo de denuncia no existe");
+                throw new KeyNotFoundException("El tipo de denuncia no existe");
  
             var estadoInicial = await _context.EstadosDenuncia
                 .FirstAsync(e => e.Nombre == "Pendiente");
@@ -68,7 +69,7 @@ namespace Denuncias.Api.Services
                 .FirstOrDefaultAsync(d => d.Id == dto.DenunciaId);
 
             if (denuncia == null)
-                throw new Exception("La denuncia no existe");
+                throw new KeyNotFoundException("La denuncia no existe");
 
             if (denuncia.EstadoActualId == dto.NuevoEstadoId)
                 throw new Exception("La denuncia ya se encuentra en ese estado");
@@ -77,14 +78,14 @@ namespace Denuncias.Api.Services
                 .AnyAsync(u => u.Id == dto.UsuarioInternoId);
 
             if (!usuarioExiste)
-                throw new Exception("El usuario interno no existe.");
+                throw new KeyNotFoundException("El usuario interno no existe.");
 
 
             var nuevoEstado = await _context.EstadosDenuncia
                 .AnyAsync(e => e.Id == dto.NuevoEstadoId);
 
             if (!nuevoEstado)
-                throw new Exception("El estado indicado no existe");
+                throw new KeyNotFoundException("El estado indicado no existe");
 
             var historial = new HistorialEstado
             {
@@ -110,7 +111,7 @@ namespace Denuncias.Api.Services
                 .AnyAsync(d => d.Id == denunciaId);
 
             if (!existeDenuncia)
-                throw new Exception("La denuncia no existe");
+                throw new KeyNotFoundException("Denuncia no existe");
 
             var historial = await _context.HistorialesEstados
                 .Where(h => h.DenunciaId == denunciaId)
@@ -188,6 +189,41 @@ namespace Denuncias.Api.Services
                 .ToListAsync();
 
             return resultado;
+        }
+
+        public async Task AgregarObservacionAsync (CrearObservacionDto dto, int usuarioInternoId)
+        {
+            var denuncia = await _context.Denuncias
+                .FirstOrDefaultAsync(d => d.Id == dto.DenunciaId);
+
+            if (denuncia == null)
+                throw new KeyNotFoundException("La denuncia no existe");
+
+            var observacion = new ObservacionDenuncia
+            {
+                DenunciaId = dto.DenunciaId,
+                Texto = dto.Texto,
+                UsuarioInternoId = usuarioInternoId,
+                FechaCreacion = DateTime.UtcNow
+            };
+
+            _context.ObservacionesDenuncia.Add(observacion);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<List<ObservacionDetalleDto>> ObtenerObservacionesAsync(int denunciaId)
+        {
+            return await _context.ObservacionesDenuncia
+                .Where(o => o.DenunciaId == denunciaId)
+                .Include(o => o.UsuarioInterno)
+                .OrderBy(o => o.FechaCreacion)
+                .Select(o => new ObservacionDetalleDto
+                {
+                    Fecha = o.FechaCreacion,
+                    Texto = o.Texto,
+                    UsuarioInterno = o.UsuarioInterno.Nombre + " " + o.UsuarioInterno.Apellido
+                })
+                .ToListAsync();
         }
     }
 }

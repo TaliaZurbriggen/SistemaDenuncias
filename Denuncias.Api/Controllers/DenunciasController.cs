@@ -5,6 +5,8 @@ using Denuncias.Api.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Denuncias.Api.Services.Interfaces;
+using Denuncias.Api.Middlewares;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Denuncias.Api.Controllers {
 
@@ -19,59 +21,35 @@ namespace Denuncias.Api.Controllers {
             _service = service;
         }
 
+        [Authorize(Roles = "Operador judicial")]
         [HttpPost]
         public async Task<IActionResult> CrearDenuncia(CrearDenunciaDto dto)
         { 
-           var denuncia = await _service.CrearDenunciaAsync(dto);
-
-            return CreatedAtAction(nameof(CrearDenuncia), new
-            {
-                id = denuncia.Id,
-                nroExpediente = denuncia.NroExpediente
-            });
+           await _service.CrearDenunciaAsync(dto);
+           return Ok("Denuncia creada correctamente.");
         }
 
+        [Authorize(Roles = "Operador judicial")]
         [HttpPut("cambiar-estado")]
         public async Task<IActionResult> CambiarEstadoDenuncia([FromBody]CambiarEstadoDenunciaDto dto)
         {
-            try
-            {
-                await _service.CambiarEstadoDenunciaAsync(dto);
-                return Ok("Estado actualizado correctamente");
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            await _service.CambiarEstadoDenunciaAsync(dto);
+            return Ok("Estado de denuncia actualizado correctamente.");
         }
 
+        [Authorize(Roles = "Operador judicial, Supervisor")]
         [HttpGet("{id}/historial")]
         public async Task<IActionResult> ObtenerHistorial(int id)
         {
-            try
-            {
-                var historial = await _service.ObtenerHistorialDenunciaAsync(id);
-                return Ok(historial);
-
-            }
-            catch (Exception ex)
-            {
-                return NotFound(ex.Message);
-            }
+                await _service.ObtenerHistorialDenunciaAsync(id);
+                return Ok();
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> ObtenerDenunciaPorIdAsync (int id)
         {
-            try
-            {
-                var denuncia = await _service.ObtenerDenunciaPorIdAsync(id);
-                return Ok(denuncia);
-            }
-            catch (Exception ex)
-            {
-                return NotFound(ex.Message);
-            }
+            await _service.ObtenerDenunciaPorIdAsync(id);
+            return Ok();
         }
 
         [HttpGet]
@@ -81,14 +59,31 @@ namespace Denuncias.Api.Controllers {
             [FromQuery] DateTime? fechaDesde,
             [FromQuery] DateTime? fechaHasta)
         {
-            var denuncias = await _service.ObtenerListadoAsync(
+            await _service.ObtenerListadoAsync(
                 estadoId,
                 tipoDenunciaId,
                 fechaDesde,
                 fechaHasta
             );
 
-            return Ok(denuncias);
+            return Ok();
+        }
+
+        [Authorize(Roles = "Operador judicial")]
+        [HttpPost("Observaciones")]
+        public async Task<IActionResult> AgregarObservacion(CrearObservacionDto dto)
+        {
+            var userId = int.Parse(User.FindFirst("UserId")!.Value);
+            await _service.AgregarObservacionAsync(dto, userId);
+            return Ok("Observación agregada correctamente.");
+        }
+
+        [Authorize]
+        [HttpGet("{id}/observaciones")]
+        public async Task<IActionResult> GetObservaciones(int id)
+        {
+            var obs = await _service.ObtenerObservacionesAsync(id);
+            return Ok(obs);
         }
     }
 }

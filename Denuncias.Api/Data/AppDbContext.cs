@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Denuncias.Api.Entities;
+using Denuncias.Api.Helpers;
 
 namespace Denuncias.Api.Data
 {
@@ -16,7 +17,7 @@ namespace Denuncias.Api.Data
         public DbSet<HistorialEstado> HistorialesEstados => Set<HistorialEstado>();
         public DbSet<UsuarioInterno> UsuariosInternos => Set<UsuarioInterno>();
         public DbSet<Rol> Roles => Set<Rol>();
-
+        public DbSet<ObservacionDenuncia> ObservacionesDenuncia { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -94,7 +95,26 @@ namespace Denuncias.Api.Data
                     Nombre = "María",
                     Apellido = "Gómez",
                     Email = "mariagomez@gmail.com",
+                    PasswordHash = PasswordHasher.Hash("123"),
                     RolId = 1
+                },
+                new UsuarioInterno
+                {
+                    Id = 2,
+                    Nombre = "María",
+                    Apellido = "Gómez",
+                    Email = "mariag@gmail.com",
+                    PasswordHash = PasswordHasher.Hash("123"),
+                    RolId = 1
+                },
+                new UsuarioInterno
+                {
+                    Id = 3,
+                    Nombre = "María",
+                    Apellido = "Gómez",
+                    Email = "usuario@supervisor.com",
+                    PasswordHash = PasswordHasher.Hash("123"),
+                    RolId = 2
                 }
             );
 

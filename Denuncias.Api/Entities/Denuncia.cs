@@ -22,5 +22,6 @@ namespace Denuncias.Api.Entities
 
         //Historial de estados
         public ICollection<HistorialEstado> HistorialEstados { get; set; } = new List<HistorialEstado>();
+        public ICollection<ObservacionDenuncia> Observaciones { get; set; }
     }
 }

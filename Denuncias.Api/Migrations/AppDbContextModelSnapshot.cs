@@ -201,6 +201,36 @@ namespace Denuncias.Api.Migrations
                     b.ToTable("HistorialesEstados");
                 });
 
+            modelBuilder.Entity("Denuncias.Api.Entities.ObservacionDenuncia", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DenunciaId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Texto")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UsuarioInternoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DenunciaId");
+
+                    b.HasIndex("UsuarioInternoId");
+
+                    b.ToTable("ObservacionesDenuncia");
+                });
+
             modelBuilder.Entity("Denuncias.Api.Entities.Rol", b =>
                 {
                     b.Property<int>("Id")
@@ -291,6 +321,10 @@ namespace Denuncias.Api.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("RolId")
                         .HasColumnType("int");
 
@@ -307,7 +341,26 @@ namespace Denuncias.Api.Migrations
                             Apellido = "Gómez",
                             Email = "mariagomez@gmail.com",
                             Nombre = "María",
+                            PasswordHash = "pmWkWSBCL51Bfkhn79xPuKBKHz//H6B+mY6G9/eieuM=",
                             RolId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Apellido = "Gómez",
+                            Email = "mariag@gmail.com",
+                            Nombre = "María",
+                            PasswordHash = "pmWkWSBCL51Bfkhn79xPuKBKHz//H6B+mY6G9/eieuM=",
+                            RolId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Apellido = "Gómez",
+                            Email = "usuario@supervisor.com",
+                            Nombre = "María",
+                            PasswordHash = "pmWkWSBCL51Bfkhn79xPuKBKHz//H6B+mY6G9/eieuM=",
+                            RolId = 2
                         });
                 });
 
@@ -370,6 +423,25 @@ namespace Denuncias.Api.Migrations
                     b.Navigation("UsuarioInterno");
                 });
 
+            modelBuilder.Entity("Denuncias.Api.Entities.ObservacionDenuncia", b =>
+                {
+                    b.HasOne("Denuncias.Api.Entities.Denuncia", "Denuncia")
+                        .WithMany("Observaciones")
+                        .HasForeignKey("DenunciaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Denuncias.Api.Entities.UsuarioInterno", "UsuarioInterno")
+                        .WithMany()
+                        .HasForeignKey("UsuarioInternoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Denuncia");
+
+                    b.Navigation("UsuarioInterno");
+                });
+
             modelBuilder.Entity("Denuncias.Api.Entities.UsuarioInterno", b =>
                 {
                     b.HasOne("Denuncias.Api.Entities.Rol", "Rol")
@@ -389,6 +461,8 @@ namespace Denuncias.Api.Migrations
             modelBuilder.Entity("Denuncias.Api.Entities.Denuncia", b =>
                 {
                     b.Navigation("HistorialEstados");
+
+                    b.Navigation("Observaciones");
                 });
 
             modelBuilder.Entity("Denuncias.Api.Entities.Rol", b =>

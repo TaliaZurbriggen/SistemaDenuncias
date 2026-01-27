@@ -16,5 +16,8 @@ namespace Denuncias.Api.Services.Interfaces
             int? tipoDenunciaId,
             DateTime? fechaDesde,
             DateTime? fechaHasta);
+
+        Task AgregarObservacionAsync (CrearObservacionDto dto, int usuarioInternoId);
+        Task<List<ObservacionDetalleDto>> ObtenerObservacionesAsync(int denunciaId);
     }
 }
