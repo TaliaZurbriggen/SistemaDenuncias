@@ -21,6 +21,8 @@ namespace Denuncias.Api
 
             builder.Services.AddScoped<IDenunciasService, DenunciasService>();
 
+            builder.Services.AddScoped<IMetricsService, MetricsService>();
+
             builder.Services.AddAuthentication("Bearer")
             .AddJwtBearer("Bearer", options =>
             {
