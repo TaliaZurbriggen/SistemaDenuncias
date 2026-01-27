@@ -23,7 +23,7 @@ namespace Denuncias.Api.Services
 
             if (!ciudadanoExiste)
                 throw new KeyNotFoundException("El ciudadano no existe");
-            
+
 
             var tipoDenunciaExiste = await _context.TiposDenuncia
                 .AnyAsync(t => t.Id == dto.TipoDenunciaId);
